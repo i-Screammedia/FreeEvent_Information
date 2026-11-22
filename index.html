@@ -326,7 +326,7 @@
       line-height: 1.5;
     }
     .congrats__text span { display: block; margin-bottom: 0.15rem; }
-    .manual-downloads { margin-top: 14px; }
+    .manual-downloads { margin-top: 26px; }
     .manual-downloads p {
       margin: 0 0 10px;
       color: var(--ink);
@@ -358,6 +358,18 @@
       box-shadow: 0 8px 18px rgba(52, 120, 246, 0.08);
     }
     .manual-downloads a:hover { background: var(--primary); color: #fff; }
+    .manual-downloads__note {
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff4c2;
+      color: #5c4a00;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.5;
+    }
+    .manual-downloads__note[hidden] { display: none; }
     .hero__scene {
       position: relative;
       height: 15.5rem;
@@ -1498,7 +1510,8 @@
           </p>
         </aside>
         <div class="manual-downloads">
-          <p>학년별 매뉴얼 (필요하신 선생님들께서는 아래 학년별 매뉴얼을 다운로드 받으세요!)</p>
+          <p>수업 매뉴얼/가이드 (필요하신 선생님들께서는 아래 학년별 매뉴얼을 다운로드 받으세요!)</p>
+          <p class="manual-downloads__note" id="manual-note" role="status">매뉴얼 파일을 준비 중입니다. 업로드되면 아래 버튼으로 다운로드하실 수 있습니다.</p>
           <div class="manual-downloads__list">
             <a href="매뉴얼/3-4학년-교사용.pdf" download>3~4학년 교사용</a>
             <a href="매뉴얼/3-4학년-학생용.pdf" download>3~4학년 학생용</a>
@@ -1811,6 +1824,82 @@
     </div>
   </footer>
 
+  <script>
+    (function () {
+      var root = document.querySelector(".manual-downloads");
+      if (!root) return;
+      var note = document.getElementById("manual-note");
+      var links = root.querySelectorAll(".manual-downloads__list a");
+      var ready = {};
+      var pending = {};
+
+      function judge(res) {
+        if (!res.ok) return false;
+        var type = (res.headers.get("content-type") || "").toLowerCase();
+        return type.indexOf("text/html") === -1;
+      }
+
+      function fileReady(href) {
+        if (Object.prototype.hasOwnProperty.call(ready, href)) return Promise.resolve(ready[href]);
+        if (pending[href]) return pending[href];
+        pending[href] = fetch(href, { method: "HEAD", cache: "no-store" })
+          .then(function (res) {
+            if (res.status === 405 || res.status === 501) {
+              return fetch(href, { method: "GET", cache: "no-store" }).then(judge);
+            }
+            return judge(res);
+          })
+          .catch(function () { return false; })
+          .then(function (ok) {
+            ready[href] = ok;
+            delete pending[href];
+            return ok;
+          });
+        return pending[href];
+      }
+
+      function showNote(message) {
+        note.hidden = false;
+        note.textContent = message;
+      }
+
+      function hideNoteIfComplete() {
+        var hrefs = [];
+        links.forEach(function (link) { hrefs.push(link.getAttribute("href")); });
+        var allReady = hrefs.every(function (href) { return ready[href]; });
+        if (allReady) note.hidden = true;
+      }
+
+      function downloadFile(href) {
+        var temp = document.createElement("a");
+        temp.href = href;
+        temp.setAttribute("download", "");
+        document.body.appendChild(temp);
+        temp.click();
+        temp.remove();
+      }
+
+      links.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var href = link.getAttribute("href");
+          if (ready[href]) return;
+          event.preventDefault();
+          fileReady(href).then(function (ok) {
+            if (ok) {
+              hideNoteIfComplete();
+              downloadFile(href);
+              return;
+            }
+            showNote(link.textContent.trim() + " 매뉴얼은 아직 업로드 전입니다. 파일이 준비되면 이 버튼으로 다운로드하실 수 있습니다.");
+          });
+        });
+      });
+
+      Promise.all([].map.call(links, function (link) {
+        return fileReady(link.getAttribute("href"));
+      })).then(hideNoteIfComplete);
+    })();
+  </script>
   <script>
     (function () {
       var LOOKUP_URL = "https://script.google.com/macros/s/AKfycbw1V9TtN96t5DIvYC2wog42rHnrE2uM0zs5pzuHLSJIDhwSx8uDlWeA5C9FZ2zDsYhv/exec";
