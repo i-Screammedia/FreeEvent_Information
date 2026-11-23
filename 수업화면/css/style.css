@@ -3867,16 +3867,13 @@ html.is-self-home body.is-lobby-self-lesson03 .lobby-hot.self-due-spot {
   z-index: 8;
   left: 50%;
   bottom: 2.4%;
-  width: min(1140px, 74%, calc(51vh * 1918 / 912));
+  width: min(1368px, 89%, calc(61.2vh * 1918 / 912));
   transform: translateX(-50%);
   flex-direction: column;
   align-items: stretch;
   pointer-events: none;
 }
 html.is-self-home body.is-lobby-self-play .self-play-side { display: flex; }
-html.is-self-home body.is-lobby-self-play .self-play-side:has(figure[data-play="together"].is-on) {
-  width: min(980px, 68%, calc(46vh * 1484 / 802));
-}
 .self-play-side figure {
   display: none;
   margin: 0;
@@ -3893,9 +3890,6 @@ html.is-self-home body.is-lobby-self-play .self-play-side:has(figure[data-play="
   position: relative;
   width: 100%;
   aspect-ratio: 1918 / 912;
-}
-.self-play-frame.is-together {
-  aspect-ratio: 1484 / 802;
 }
 .self-play-frame img {
   display: block;
